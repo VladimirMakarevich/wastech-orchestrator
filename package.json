@@ -8,11 +8,13 @@
     "node": ">=24.17.0"
   },
   "scripts": {
-    "mdlint": "python tools/mdlint.py"
+    "mdlint": "python tools/mdlint.py",
+    "docs:view": "wastech-mdlint-viewer . --port 4186"
   },
   "devDependencies": {
-    "@wastech-mdlint/cli": "0.2.1",
-    "@wastech-mdlint/core": "0.2.1",
-    "@wastech-mdlint/mcp-server": "0.2.1"
+    "@wastech-mdlint/cli": "0.6.0",
+    "@wastech-mdlint/core": "0.6.0",
+    "@wastech-mdlint/mcp-server": "0.6.0",
+    "@wastech-mdlint/viewer": "0.6.0"
   }
 }
