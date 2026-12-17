@@ -11,6 +11,8 @@ The source of truth is the code (`src/wastech_orchestrator/`). These invariants 
 
 - **Flexibility and ease of use come first**, in both code and docs: prefer the simplest, most flexible design that keeps these invariants, expose configuration and flow authoring as data (not code changes), and make the common path obvious. This never overrides the security envelope — flexibility means arbitrary _safe_ flows, not an escape hatch.
 
+- **Greenfield MVP, no deployed installs:** challenge every migration or back-compat step a task did not ask for — the schema bump is the whole story unless the task names a migration. KISS > YAGNI > DRY.
+
 ## Layers and dependencies
 
 - **Core** is a thin wrapper around the FlowEngine: it owns the validation gate, the single processing slot, the isolation/check preamble, node wiring, state-machine transitions, and terminal handling. It calls **only** the Router, the Check Runner, and the Git Manager, and **never builds provider-specific commands**.
@@ -83,6 +85,7 @@ The source of truth is the code (`src/wastech_orchestrator/`). These invariants 
 - Grant a provider a mandate to commit/push/PR, or build a mechanism that expects the agent to publish (see the publication invariant above — it is de jure, and the mechanical half of it holds only under strict isolation on a host that can sandbox).
 - Perform fallback on a quality error.
 - Change the provider route for a node that has already begun.
+- Invent a provider, node id, status, config key, or branch scheme instead of checking the code for its canonical name.
 - Hardcode or special-case a specific flow node **id**, or make any packaged id mandatory — behavior attaches to a node kind or a declared fact.
 - Hardcode anything to a specific flow, topic/domain, or task type, or assume how many flows exist.
 - Run the `fixing` loop without a global per-task bound.
