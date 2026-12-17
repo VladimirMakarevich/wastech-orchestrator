@@ -1,99 +1,71 @@
-<!-- HOW the solution is built, in enough detail to implement without re-deciding. Must honor the hard
-     invariants (AGENTS.md and .agents/rules/*). Record heavy decisions inline: context, options, why. -->
+<!-- HOW the solution is built, in enough detail to implement without re-deciding. Must honor the
+     project's hard rules (from its agent/contributor instructions and guidelines). Record heavy
+     decisions inline (context, options, why). Delete sections that don't apply to this project
+     instead of leaving them empty; add one if the project has a layer this template doesn't name. -->
 
 # Design — {{TASK_TITLE}}
 
-Satisfies [requirements.md](requirements.md).
+[⌂ index](index.md) · satisfies [requirements.md](requirements.md)
 
 ## Overview
 
-<!-- The approach in a paragraph: the shape of the solution as one slice from the CLI verb through the
-     engine to whatever it writes. -->
+<!-- The approach in a paragraph. What's the shape of the solution as a vertical slice? -->
 
 ## Key decisions
 
-<!-- Any decision with real trade-offs: the context or constraint, the choice stated plainly ("We
-     will …"), what was rejected and why, and whether it comes close to a hard invariant. The rules
-     win on conflict — if the design needs one bent, that is an open question, not a decision. -->
+<!-- Any decision with real trade-offs: context/constraint, the choice (stated plainly: "We will …"),
+     what was rejected and why, and whether it bends a project rule (if so, it's a blocking question). -->
 
-## Layers touched
+## Layers & modules touched
 
-<!-- Only the rows that change; delete the rest. Keep the direction of dependency intact — the core
-     never learns provider CLI syntax, and `lint-imports` enforces the boundaries. -->
+<!-- Map the change across the project's REAL layers/modules, named as the codebase names them
+     (e.g. UI / application logic / domain / data / infrastructure, or packages in a monorepo). -->
 
-| Layer | What changes |
+| Layer / module | What changes |
 | --- | --- |
-| `cli.py` / `cli_shell.py` |  |
-| `core/` (orchestrator, state machine, flow engine, prompts) |  |
-| `providers/` |  |
-| `routing/` |  |
-| `git_manager.py` |  |
-| `state_store.py` / `ledger.py` |  |
-| `config/` |  |
-| `security/` |  |
-| `packaged/` (flows, role prompts, guide, `config.example.yaml`) |  |
-| `tests/` |  |
+| | |
 
-## Control flow & state
+## Components & logic
 
-<!-- Where the change sits in the task lifecycle: which statuses and transitions it touches, what it
-     does on re-entry or resume, and what happens when the process dies mid-way. Name the real
-     statuses and node ids — do not invent them. -->
+<!-- The units that change or appear: components, services, handlers, jobs, functions. Where the
+     business logic lives, per the project's architecture. Existing pieces reused rather than rebuilt. -->
 
-## Data & stored shapes
+## Data model & migrations
 
-<!-- New or changed config keys (with defaults and the schema version bump), `state.db` tables and
-     columns, `.worc/` files and layout, artifacts the run leaves behind. Say what an existing
-     installation sees; greenfield means no migration path unless the task asked for one. -->
+<!-- Entities, schemas, tables, stored formats affected. Every schema change goes through the
+     project's migration mechanism. How existing data and older clients keep working. -->
 
-## Provider & prompt surface
+## Interfaces & contracts
 
-<!-- If a provider is involved: which adapter, what argv it builds, the flag ceiling it must respect,
-     the model/reasoning resolution. If a prompt is involved: which role prompt or template, which
-     variables, and how the content reaches the agent (a file path, never argv). -->
+<!-- APIs, events, CLI flags, public types, config keys added or changed. Breaking or not. If the
+     contract is generated code, name the source of truth and the regeneration command. -->
 
-## Failure classes & routing
+## UI & user-facing text
 
-<!-- Which failures are the provider's infrastructure classes (the only ones that may fall back) and
-     which route to `fixing` / `failed` / `manual_action_required`. State what is retried, how often,
-     and what the operator sees when it stops. -->
+<!-- Screens/states touched, input and validation, empty/loading/error states, copy, styling via the
+     project's design tokens, i18n — per the project's conventions. -->
 
-## Security & isolation
+## Integrations & configuration
 
-<!-- What the change exposes: paths written, env vars passed (allowlisted only), argv built without
-     shell interpolation, secrets kept out of logs/SQLite/artifacts, and the behavior at each value
-     of `security.strict_isolation`. -->
+<!-- External services, SDK wrappers, environment variables, feature flags. Behavior when an
+     integration is unavailable. -->
 
-## Cross-platform
+## Error handling & edge cases
 
-<!-- Windows / Linux / macOS by construction: `pathlib` and `Path.as_posix()` for stored, compared or
-     displayed paths; `newline=""` (or bytes) for committed and templated files; no `os.kill` /
-     signal assumptions for cross-process control. Branch platform differences explicitly. -->
+<!-- How failures surface and are logged, per the project's pattern. Empty states, boundary values,
+     concurrency, partial failure, retries. -->
 
-## Observability
+## Testing approach
 
-<!-- What the run records so the outcome can be explained afterwards: ledger entries, node logs,
-     prompt audit, `state.db` rows, the report bundle. -->
-
-## Tests
-
-<!-- The seams that get unit tests, and the integration coverage that needs deterministic fake CLIs
-     (never the real Codex/Claude binaries). Name the platform-specific cases. -->
-
-## Doc impact
-
-<!-- Which documents on this branch must change with the code: `.agents/rules/`, `README.md`, and the
-     shipped operator-facing copies under `src/wastech_orchestrator/packaged/` (the guide, the flows
-     and role prompts, `config.example.yaml`). Note the derived pages that live only on the
-     documentation branch in plain text, as a breadcrumb for that separate task. -->
+<!-- What gets unit/integration/e2e coverage, per the project's testing rules. -->
 
 ## Diagram
 
+<!-- This diagram is the source. If the task has a visual (visual.md), the visual is derived from it:
+     change the diagram here, then have the visual skill update its copy. -->
+
 ```mermaid
 flowchart LR
-    CLI[worc CLI] --> Engine[Flow engine]
-    Engine --> Router[Route resolution]
-    Router --> Provider[Provider adapter]
-    Provider --> Agent[(Agent CLI)]
-    Engine --> State[(state.db / ledger)]
+    Entry[Entry point] -->|calls| Logic[Business logic]
+    Logic -->|reads/writes| Store[(Storage)]
 ```

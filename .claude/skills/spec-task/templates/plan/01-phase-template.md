@@ -1,46 +1,40 @@
-<!-- One phase of the plan. Copy this file per phase and rename it NN-<kebab-name>.md. A phase is
-     small, ordered by dependency, and leaves the repository green: gates pass, docs synced, one
-     commit. Link it from the plan README so nothing is orphaned. -->
+<!-- One phase/task of the plan. Copy this file per phase and rename to NN-<kebab-name>.md.
+     A phase should be small, ordered by dependency, and leave the project building & green when done. -->
 
 # Phase {{NN}} — {{PHASE_TITLE}}
 
+[⌂ plan](index.md) · [task index](../index.md)
+
 - **Status:** ☐ <!-- ☐ todo · ◑ in progress · ☑ done -->
-- **Depends on:** `<phase numbers, or none>`
-- **Delivers:** `<the concrete outcome this phase produces>`
+- **Depends on:** <phase numbers, or —>
+- **Delivers:** <the concrete outcome this phase produces>
 
 ## Goal
 
-<!-- What this phase achieves and which acceptance criteria it moves toward. -->
+<!-- What this phase achieves and how it moves toward the acceptance criteria. -->
 
 ## Steps
 
-1. `<ordered, concrete step — name the module and function to add or change>`
+1. <ordered, concrete step — name the file(s) to create/change>
 2. …
 
 ## Files touched
 
-<!-- The critical few, create or modify, as repository-relative paths. -->
+<!-- The 3–5 critical files (create/modify). Use repo-relative paths. -->
 
-- `src/wastech_orchestrator/...`
-- `tests/...`
+- `<path>`
 
-## Invariants in play
+## Rules in play
 
-<!-- The hard rules this phase must honor: provider syntax stays in `providers/`, no publication
-     mandate, fallback only for provider infrastructure classes, the flag ceiling, allowlisted env
-     only, argv as a list, cross-platform paths and line endings. -->
+<!-- The project's hard rules this phase must honor, named as the project names them. -->
 
 ## Tests
 
-<!-- What gets a test here and how it is driven: unit seams, fake-CLI integration coverage, the
-     Windows and POSIX cases. -->
-
-## Docs to sync in this phase
-
-<!-- The documents on this branch that this phase's change makes stale — `.agents/rules/`,
-     `README.md`, and the shipped copies under `src/wastech_orchestrator/packaged/`. -->
+<!-- What gets a test here, and how it's verified. -->
 
 ## Acceptance for this phase
 
-- [ ] `<observable, checkable outcome — tie it to an AC where relevant>`
-- [ ] `ruff check .`, `ruff format --check .`, `mypy src`, `lint-imports` and `pytest` are green.
+- [ ] <observable, checkable outcome — ties to an AC where relevant>
+<!-- Only what this phase can prove on its own. A check a later phase or the final walk already makes is not
+     repeated here. -->
+- [ ] <the project's lint / build / test commands> still green.
