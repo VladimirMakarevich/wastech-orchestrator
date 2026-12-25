@@ -29,3 +29,16 @@ build/
 # install. Edit those by hand in the same one-paragraph-per-line style; a reflow here changes shipped
 # behaviour, not formatting. See AGENTS.md and .claude/skills/sync-docs/SKILL.md.
 /src/
+
+# Skills installed from wastech-skills (npx skills, pinned in skills-lock.json): vendored, copied
+# as is and never edited here, so a reflow would break the byte-for-byte match with their source.
+/.claude/skills/assess-refactor/
+/.claude/skills/handoff/
+/.claude/skills/implement/
+/.claude/skills/init-rules/
+/.claude/skills/interview/
+/.claude/skills/interview-to-spec/
+/.claude/skills/mermaid-visualize/
+/.claude/skills/park/
+/.claude/skills/spec-task/
+/.claude/skills/visualize/

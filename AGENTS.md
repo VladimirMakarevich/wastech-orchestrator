@@ -17,6 +17,7 @@ Check against the rules in **[.agents/rules/](.agents/rules/)** — they are man
 - [security.md](.agents/rules/security.md) — security policy
 - [git-workflow.md](.agents/rules/git-workflow.md) — branches, commits, PRs
 - [testing.md](.agents/rules/testing.md) — what to test and how
+- [specs-and-backlog.md](.agents/rules/specs-and-backlog.md) — where specs, parked tasks and visuals live
 
 ## Hard invariants (must not be violated)
 
