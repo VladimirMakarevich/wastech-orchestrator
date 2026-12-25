@@ -6,7 +6,7 @@ This is the **canonical** instruction file for every coding agent working here (
 
 ## Branches you will be working on
 
-Development happens on **`dev`**, which deliberately carries **no derived documentation** — `docs/` there holds only `backlog/` (the task queue you implement from). `main` (integration) and `release` (published versions) carry the same tree shape. The descriptive documents (`worc_architecture.md`, `configuration.md`, `cookbook.md`, `glossary.md`, `operations.md`) and the published site live on **`site`**, reconstructed there from the diff arriving from `main` as a separate task. Flow: `feat/… → dev → main → release`, plus `main → site`. One rule that must never be broken: **`site` is a sink — nothing is ever merged out of it, and `main → site` is always a merge commit, never a squash.** See [git-workflow.md](.agents/rules/git-workflow.md) §A.
+Development happens on **`dev`**, which deliberately carries **no derived documentation** — `docs/` there holds only `backlog/` (the task queue you implement from). `main` (integration) and `release` (published versions) carry the same tree shape. The descriptive documents (`worc_architecture.md`, `configuration.md`, `cookbook.md`, `glossary.md`, `operations.md`) and the published site live on **`site`**, reconstructed there from the diff arriving from `main` as a separate task. Flow: `feat/… → dev → main → release`, plus `main → site`; after every release tag, `release → main → dev` is merged back so the tag (and with it the hatch-vcs version) is reachable from every code branch. One rule that must never be broken: **`site` is a sink — nothing is ever merged out of it, and `main → site` is always a merge commit, never a squash.** See [git-workflow.md](.agents/rules/git-workflow.md) §A.
 
 ## Before writing code
 
@@ -17,6 +17,7 @@ Check against the rules in **[.agents/rules/](.agents/rules/)** — they are man
 - [security.md](.agents/rules/security.md) — security policy
 - [git-workflow.md](.agents/rules/git-workflow.md) — branches, commits, PRs
 - [testing.md](.agents/rules/testing.md) — what to test and how
+- [specs-and-backlog.md](.agents/rules/specs-and-backlog.md) — where specs, parked tasks and visuals live
 
 ## Hard invariants (must not be violated)
 

@@ -1,57 +1,59 @@
-<!-- The task made concrete for a NON-technical reader: what the operator does, sees, and gets.
-     Plain language, Before/After, and small Mermaid diagrams. If you can't tell this story simply,
-     the requirements aren't clear yet — go back. -->
+<!-- The task made concrete for a NON-technical reader: what the user does, sees, and gets.
+     Plain language, Before/After, and Mermaid diagrams. If you can't tell this story simply,
+     the requirements aren't clear yet — go back. When there is no end user (a library, an API,
+     an internal job), the "user" is whoever calls it — tell the story from their side. -->
 
 # Happy path — {{TASK_TITLE}}
 
+[⌂ index](index.md)
+
 ## In one sentence
 
-<!-- "An operator who <situation> can now <do the thing> and gets <result>." -->
+<!-- "A user who <situation> can now <do the thing> and sees <result>." -->
 
 ## Before / After
 
-|  | Before (today) | After (this task) |
+| | Before (today) | After (this task) |
 | --- | --- | --- |
-| What the operator types |  |  |
-| What the run does |  |  |
-| What lands (branch / PR / artifacts / state) |  |  |
+| What the user does | | |
+| What the user sees | | |
+| What they get | | |
 
-## Example 1 — `<short scenario name>`
+## Example 1 — <short scenario name>
 
-<!-- Walk one real run through it, step by step, in plain language. Name the actual command, the flow
-     and the nodes it passes, and what the operator sees at the end. -->
+<!-- Walk one real user through it, step by step, in plain language. Name the screens, commands, or calls they use. -->
 
 1. …
 2. …
 3. …
 
-## Example 2 — `<another scenario, e.g. the failure the operator hits today>`
+## Example 2 — <another scenario>
 
 1. …
 
-## Run flow
+## User flow
+
+<!-- This diagram is the source. If the task has a visual (visual.md), the visual is derived from it:
+     change the diagram here, then have the visual skill update its copy. -->
 
 ```mermaid
 flowchart TD
-    A[Operator runs worc ...] --> B{<decision the engine makes>}
-    B -->|yes| C[<node that runs>]
-    B -->|no| D[<alternative branch>]
-    C --> E[<what lands>]
+    A[User starts <action>] --> B{<decision>}
+    B -->|yes| C[<sees result>]
+    B -->|no| D[<alternative>]
 ```
 
 ## Before → After (sequence)
 
 ```mermaid
 sequenceDiagram
-    actor O as Operator
-    participant W as worc CLI
-    participant E as Flow engine
-    participant P as Provider CLI
-    O->>W: <command>
-    W->>E: <task claimed / node scheduled>
-    E->>P: <launch with prompt + argv>
-    P-->>E: <artifact / exit class>
-    E-->>O: <status, ledger, what landed>
+    actor U as User
+    participant S as System
+    participant D as Storage
+    U->>S: <action>
+    S->>D: <read/write>
+    D-->>S: <data>
+    S-->>U: <what they see>
 ```
 
-<!-- Keep diagrams small and honest. Two clear diagrams beat one sprawling one. -->
+<!-- Keep diagrams small and honest. Prefer two clear diagrams over one sprawling one. -->

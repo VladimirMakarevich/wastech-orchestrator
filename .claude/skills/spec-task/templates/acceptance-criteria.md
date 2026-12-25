@@ -1,19 +1,19 @@
-<!-- Testable pass/fail criteria. Each maps back to a requirement (FR-/NFR-). Written so a reviewer —
-     or a test — can objectively say "met" or "not met". Prefer Given/When/Then. -->
+<!-- Testable pass/fail criteria. Each maps back to a requirement (FR-/NFR-). Written so a reviewer
+     (or a test) can objectively say "met" or "not met". Prefer Given/When/Then. -->
 
 # Acceptance criteria — {{TASK_TITLE}}
 
-Verifies [requirements.md](requirements.md).
+[⌂ index](index.md) · verifies [requirements.md](requirements.md)
 
 ## Scenarios
 
-### AC-1 — maps to FR-1
+### AC-1 — <maps to FR-1>
 
-- **Given** `<initial state: a task file, a config, a flow, a repository state>`
-- **When** `<the operator runs …>`
-- **Then** `<observable outcome: the status, the artifact, the log line, the branch>`
+- **Given** <initial state>
+- **When** <user does X>
+- **Then** <observable outcome>
 
-### AC-2 — maps to FR-2
+### AC-2 — <maps to FR-2>
 
 - **Given** …
 - **When** …
@@ -21,25 +21,18 @@ Verifies [requirements.md](requirements.md).
 
 ## Edge cases & error states
 
-<!-- The ones this repository actually hits: a provider infrastructure failure, an exhausted account,
-     a timeout, a dirty or diverged worktree, an invalid task or config, a rejected flag, an
-     interrupted run resumed later, an empty or first-run state. -->
+<!-- Empty data, boundary values, invalid input, permission denied, first run, offline/timeout,
+     existing data from an older version. -->
 
-- **AC-E1** — given `<the failure>` → `<the expected fail-closed behavior and the status it routes to>`.
+- **AC-E1** — <given the empty/invalid/failure case> → <expected graceful behavior>.
 
 ## Non-functional checks
 
-<!-- One line per NFR that can be observed: the platform matrix, no secret in the log, the argv built
-     as a list, the cost or token bound, the audit row that must exist. -->
+<!-- One line per NFR that can be observed: performance budget met, no PII in logs, accessibility check passes. -->
 
-- **AC-N1 (from NFR-1)** — `<how it is verified on Windows and on POSIX>`.
+- **AC-N1 (from NFR-x)** — <how it's verified>.
 
 ## Verification method
 
-<!-- For each AC: a unit test, an integration test driven by deterministic fake CLIs, a gate
-     (`ruff` / `mypy` / `lint-imports` / `pytest` / `python tools/mdlint.py`), or a real run named
-     explicitly. Tests are mandatory for new or changed behavior — see `.agents/rules/testing.md`. -->
-
-| AC   | How it is verified | Where |
-| ---- | ------------------ | ----- |
-| AC-1 |                    |       |
+<!-- For each AC: unit test / integration test / e2e / manual check / migration run on existing data.
+     Follow the project's testing rules on what must be covered automatically. -->
