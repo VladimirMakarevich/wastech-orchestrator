@@ -64,7 +64,7 @@ flowchart TB
 
 A thin wrapper around the flow engine. It owns everything that is _not_ a node: the §19 validation gate, acquiring the single processing slot, registering the task in the State Store, resolving the flow for the task's `task_type`, the isolation and check **preflights** (both before any branch), branch preparation, the terminal cleanup (§4.6), and the one ledger record at the end. It builds the node services, inputs, and the supervisor, then hands the validated graph to the engine via `drive_flow`.
 
-**One executor per clone, and the marker decides it — not a check.** `run` and `watch` each claim their liveness marker (`orchestrator.run` / `orchestrator.pid`) with an exclusive create — and `rerun` claims `orchestrator.run` exactly as `run` does, for as long as it drives the pipeline, since without it `status` / `list` / `top` read its still-working task as `parked (no daemon)` — so of two processes racing for the same marker the kernel picks the winner and the loser refuses, naming the holder's PID. The pre-flight owner check stays in front for the better message, but it cannot be the guard on its own: the engine build and the dependency scan sit between the question and the write, and two processes that both saw the slot free there would both proceed — the loser's marker silently replacing the winner's, after which `stop` addresses the wrong process and two engines interleave their audit rows. A marker whose holder is dead, or alive with a different start-time token, is reclaimed; where liveness cannot be probed (Windows) the marker's presence is the signal and the exclusive create the whole guard.
+**One executor per clone, and the marker decides it — not a check.** `run` and the `watch` daemon each claim their liveness marker (`orchestrator.run` / `orchestrator.pid`) with an exclusive create — and `rerun` and a single-pass `watch` (`--poll-seconds 0`) claim `orchestrator.run` exactly as `run` does, for as long as they drive the pipeline, since without it `status` / `list` / `top` read their still-working task as `parked (no daemon)` — so of two processes racing for the same marker the kernel picks the winner and the loser refuses, naming the holder's PID. The two kinds of executor claim different files, which an exclusive create cannot arbitrate, so each side re-reads the other's marker after winning its own and, finding it held, releases its claim and refuses: whatever the interleaving, at least one side refuses. The pre-flight owner check stays in front for the better message, but it cannot be the guard on its own: the engine build and the dependency scan sit between the question and the write, and two processes that both saw the slot free there would both proceed — the loser's marker silently replacing the winner's, after which `stop` addresses the wrong process and two engines interleave their audit rows. A marker whose holder is dead, or alive with a different start-time token, is reclaimed; where liveness cannot be probed (Windows) the marker's presence is the signal and the exclusive create the whole guard.
 
 ### 4.2 Flow engine + flow definition
 
@@ -414,6 +414,8 @@ Outside these two roots sit the `tasks/` lifecycle dirs (`preparing`/`pending`/`
 12. (resume) on a crash at any step — continue from the flow checkpoint node, or finish an incomplete terminal cleanup
 ```
 
+**A successful task is always finalized, whatever its publishing policy.** On the PR path the publish node runs the finalize, because the task-file move has to land in the audit commit. Every other successful end — a `none` / `local_artifact` / `private_control_workspace_report` publish, a publish node disabled for the task, a flow whose terminal is not a publish node — has no commit to get ahead of, so the orchestrator finalizes it after terminal cleanup, and only once cleanup has confirmed the task really ends `done`; a cleanup that downgrades it to `manual_action_required` leaves the file where a manual stop keeps it. That late finalize touches no Git: `tasks/done/<file>` and `<id>.summary.md` are written on disk and left uncommitted. It never runs twice: a run resumed past its publish node recognises a finalize that already happened by the filed task and its summary.
+
 A **failed** task with a branch is finalized the same way (moved to `tasks/failed/`, summary written, code + audit committed and pushed) but opens **no PR**; `manual_action_required` stays put for the operator.
 
 ---
@@ -439,7 +441,7 @@ merge-task    go-ahead to merge a reviewed PR (update branch w/ base, resolve co
               a conflicted path left without a decision aborts the merge (exit 2, PR left open)
 watch         process pending tasks; long-running loop with periodic git sync (Ctrl-C / `stop` to end)
 stop / restart  manage the watch daemon via <repo>/.worc/orchestrator.pid (the stop ladder;
-                a `run` / `rerun` records itself in orchestrator.run — seen by every liveness probe,
+                a `run` / `rerun` / single-pass `watch` records itself in orchestrator.run — seen by every liveness probe,
                 deliberately out of the stop ladder's reach, since it has no stop wiring)
 status        read-only snapshot from state.db (no providers / checks / git), incl. the recorded cost=
 top / shell   live read-only monitor / interactive operator console over the watch daemon
