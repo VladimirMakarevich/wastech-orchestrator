@@ -83,7 +83,7 @@ worc validate-flow --all             # every *.yaml in .worc/flows/
 
 ```text
 flow content_chapter: OK
-flow my_flow: FAIL — node 'review': provider 'gpt-5.5' not in agents.allowed
+flow my_flow: FAIL — node 'review': provider 'gpt-6-sol' not in agents.allowed
 flow my_flow: WARN — roles/review.md references unknown {plann_path} (renders verbatim to the agent)
 flow my_flow: WARN — node 'md-check': the declared fix budget of 6 holds as written only while the tool emits a top-level 'findings' array; without one it is the number of identical failures that ends the loop, not the fix rounds it plans
 flow my_flow: WARN — node 'test_quality': non-blocking evaluator plans max_rework_per_stage 3, but its rework loop 'quality_fix' allows only 2 fix round(s) — it accepts with ⚠️ after 2; raise the loop budget or lower max_rework_per_stage so the two limits agree

@@ -66,13 +66,13 @@ nodes:
     kind: agent
     role_file: implementation/planning.md
     provider: claude # ∈ agents.allowed; default = global primary
-    model: claude-opus-5 # default = agents.providers.<provider>.model
+    model: claude-opus-5-5 # default = agents.providers.<provider>.model
     reasoning: high # provider-specific; default = provider reasoning
   - id: review
     kind: evaluator
     role: review
     role_file: implementation/review.md
-    model: claude-opus-5
+    model: claude-opus-5-5
     reasoning: xhigh # spend the most reasoning where rework is decided
 ```
 
@@ -113,13 +113,13 @@ supervisor:
     mode: events # all | selected | events | none
     triggers: [rework, failure, fallback] # narrows what counts under `events`
     include_nodes: [] # the nodes observed under `mode: selected`
-    model: "claude-sonnet-5" # the cheap one — this phase can fire per step
+    model: "claude-sonnet-5-5" # the cheap one — this phase can fire per step
     reasoning: low
   finalize:
-    model: "claude-sonnet-5" # writes summary.md, i.e. the PR body — worth more
+    model: "claude-sonnet-5-5" # writes summary.md, i.e. the PR body — worth more
     reasoning: high
   handoff:
-    model: "claude-sonnet-5" # the subtask brief between decompose regions
+    model: "claude-sonnet-5-5" # the subtask brief between decompose regions
     reasoning: high
 ```
 

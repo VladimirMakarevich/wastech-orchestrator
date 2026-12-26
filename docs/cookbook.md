@@ -281,7 +281,7 @@ python -m wastech_orchestrator watch
 python -m wastech_orchestrator watch --poll-seconds 0   # single pass (no loop), e.g. under cron
 ```
 
-By default `watch` is a long-running loop: `orchestrator.poll_interval_seconds` (default `300`) is how often it runs `git fetch` + `pull --ff-only` on `base_branch` and re-scans, so tasks committed and pushed to the repo after `watch` started are picked up without a manual pull. Stop it with Ctrl-C; set `poll_interval_seconds: 0` (or `--poll-seconds 0`) for a single pass.
+By default `watch` is a long-running loop: `orchestrator.poll_interval_seconds` (default `300`) is how often it runs `git fetch` + `pull --ff-only` on `base_branch` and re-scans, so tasks committed and pushed to the repo after `watch` started are picked up without a manual pull. Stop it with Ctrl-C; set `poll_interval_seconds: 0` (or `--poll-seconds 0`) for a single pass. A single pass holds the clone like a `run` does: it exits `1` if another executor is already working there, so overlapping cron ticks are safe.
 
 By default, `orchestrator.auto_mode.enabled` is `false`, so within each scan `watch` processes or resumes one task and then waits for the next tick:
 

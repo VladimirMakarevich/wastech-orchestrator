@@ -33,6 +33,8 @@ Example, with the lifecycle tree tracked:
 2. The orchestrator implements the change and creates the normal code commit, for example `feat(task-123): add rate limiting`.
 3. At finalize/publish time it moves the task to `tasks/done/task-123.md`, writes `tasks/done/task-123.summary.md`, and creates the audit commit, for example `chore(worc): audit trail for task-123`.
 
+A successful task whose flow touches no Git (`publishing: none`, `local_artifact`, or `private_control_workspace_report`), or whose `publish` node was disabled, gets the same move and the same `<id>.summary.md`, but on disk only: there is no audit commit, so with a tracked lifecycle tree committing that move is yours.
+
 After that, a reviewer can read the code diff in the first commit and the task outcome in the second one. The committed `summary.md` is also the PR body, so the same handoff text is visible in GitHub.
 
 ### The PR body, and how a reused chain PR is trimmed
@@ -123,7 +125,7 @@ The same `nodes:` block can overlay a node's executor for one run — useful for
 
 ```yaml
 nodes:
-  implementation: { model: claude-opus-5, reasoning: high }
+  implementation: { model: claude-opus-5-5, reasoning: high }
   review: { provider: codex }
 ```
 

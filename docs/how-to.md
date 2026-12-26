@@ -76,14 +76,14 @@ up                                 # optional: resume serving the queue
 
 **Problem:** You stopped a run mid-task (a `down` in `worc shell`, a `worc stop`, a `--force-full`, or the process just died), and now the task still owns the one processing slot even though nothing is executing, so starting anything else fails with _"a task is active"_. `worc stop`/`down` prints a note about this and points at the fix; `worc status`/`top`/`list` show the task as **`parked (no daemon)`**; and a new `worc run` names the blocking task in its refusal. If the process simply died (no clean `stop`), you may not have seen the note — the `parked (no daemon)` label is the tell.
 
-**Why this happens:** `stop`/`down`/`--force-full` stop the **daemon**, not the task. By the recovery model, the single unfinished task is deliberately left `running` at its checkpoint so the _next_ `up`/`watch` can resume it — so a running row with no live executor — neither a daemon nor a `run`/`rerun` in flight, each of which records itself in `.worc/orchestrator.pid` / `.worc/orchestrator.run` — means "parked, awaiting resume", not "executing now" (which is exactly what `parked (no daemon)` reports). That parked row still holds the one processing slot, which is why a new task is refused. `stop` has no authority over a task row, so it can never clear it — it's the wrong tool for that, even though it now tells you which tool is right.
+**Why this happens:** `stop`/`down`/`--force-full` stop the **daemon**, not the task. By the recovery model, the single unfinished task is deliberately left `running` at its checkpoint so the _next_ `up`/`watch` can resume it — so a running row with no live executor — neither a daemon nor a `run`, `rerun` or single-pass `watch` in flight, each of which records itself in `.worc/orchestrator.pid` / `.worc/orchestrator.run` — means "parked, awaiting resume", not "executing now" (which is exactly what `parked (no daemon)` reports). That parked row still holds the one processing slot, which is why a new task is refused. `stop` has no authority over a task row, so it can never clear it — it's the wrong tool for that, even though it now tells you which tool is right.
 
 **Solution — first confirm nothing is actually running, then pick one of three:**
 
 ```bash
 # 1. Confirm there's no live daemon and no agent process (from the target repo):
 worc status                                   # shows `parked (no daemon)` + the stuck task id + node
-ls .worc/*.pid 2>/dev/null                     # no output = no daemon
+ls .worc/*.pid .worc/orchestrator.run 2>/dev/null   # no output = no daemon, no run / rerun / single-pass watch
 ps aux | grep -iE "wastech|worc|codex|claude" | grep -v grep   # empty = no agent running
 ```
 
@@ -102,7 +102,7 @@ worc watch                                      # or `up` in the shell
 
 **Details / caveats:**
 
-- **Verify "nothing is running" before finalizing.** If a `worc run`/daemon really is still alive in another terminal, don't finalize under it — stop that first (`worc stop`). The `ls .worc/*.pid` + `ps` checks above are the tell: no PID file **and** no `worc`/`codex`/`claude` process means the `running` is stale.
+- **Verify "nothing is running" before finalizing.** If a `worc run`/daemon really is still alive in another terminal, don't finalize under it — stop the daemon first (`worc stop`), or wait for the `run` to finish — `stop` does not reach it. The `ls` + `ps` checks above are the tell: neither marker file **and** no `worc`/`codex`/`claude` process means the `running` is stale.
 - **`finalize` needs an idle slot and no live daemon** — it runs terminal cleanup in the shared clone (`git checkout base` when the branch mode / `repo.checkout_base_on_cleanup` calls for it). With the daemon already stopped this is satisfied. `--as failed` keeps the task rerun-eligible; `--as abandoned` records it as manually abandoned.
 - **Preview first if unsure:** `worc finalize <task-id> --as failed --dry-run` prints exactly what it will do (status transition, whether cleanup checks out base or stays on the branch, ledger record) and writes nothing.
 - **`finalize` leaves an operator-owned branch alone** — it never deletes or resets a `branch_mode: existing`/`current` branch, and by default it does not even check out base for those modes (they stay on the branch). Only `new` mode returns to base by default; set `repo.checkout_base_on_cleanup` to override either way.
@@ -237,7 +237,7 @@ git commit -m "chore: track the task lifecycle in git"
 
 **What changes once the tree is tracked:**
 
-- **Each terminal outcome makes an audit commit.** The task file and its `<task-id>.summary.md` are committed on the task's branch (`git.footprint.audit_commit_message`, `git.footprint.audit_on_branch`) — separately from the code commit, and scoped to that one task, so a task pending beside it is never swept in.
+- **Each terminal outcome makes an audit commit.** The task file and its `<task-id>.summary.md` are committed on the task's branch (`git.footprint.audit_commit_message`, `git.footprint.audit_on_branch`) — separately from the code commit, and scoped to that one task, so a task pending beside it is never swept in. The exception is a successful task whose flow touches no Git (`publishing: none`, `local_artifact`, or a private report such as `security_audit`'s): it is filed in `tasks/done/` on disk only, and committing that move is yours.
 - **`git pull` becomes a queue.** A `watch` daemon fetches your base branch each tick, so a task file committed and pushed by anyone is picked up by whichever machine is watching. This is the only way to hand a task over through git.
 - **Drafts become visible.** A half-written file in `tasks/preparing/` shows up in `git status` like any other new file. The watcher never scans `preparing/`, so it is still safe to compose there — it is only your working tree that is no longer clean.
 - **One thing looks like a bug the first time.** With `audit_on_branch: task` (the default) the move into `tasks/done/` is committed on the **task** branch, while your own commit of the file sits on base — in `tasks/pending/`, or `tasks/preparing/` if you committed it there. Terminal cleanup returns the tree to base and git restores that copy, so the finished task's file reappears where you committed it and stays until the pull request merges. Expected: the orchestrator recognises its own finished task by content — the daemon skips it, and `worc run` on it answers `duplicate_task_id` without moving or deleting anything.
